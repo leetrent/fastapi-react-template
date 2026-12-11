@@ -1,0 +1,38 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Frontend / Node
+node_modules/
+web/dist/
+web/dist-ssr/
+*.tsbuildinfo
+
+# Local data caches & dev server logs
+.cache/
+.logs/
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+
+# OS & IDE
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
