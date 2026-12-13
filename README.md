@@ -8,7 +8,7 @@ A lean, strongly typed full-stack monorepo starter built with **Python 3.12 (`uv
 
 ### Via GitHub UI
 1. Click **Use this template → Create a new repository**.
-2. *(Optional)* Check **Include all branches** if you want access to additive capability branches (e.g., `with-docker`, `with-database`, `with-auth`) for clean `git merge` composition.
+2. *(Optional)* Check **Include all branches** if you want access to the progressive reference branches (`database` → `auth-mfa` → `docker` → `cloud-deploy`; see [ROADMAP.md](./ROADMAP.md)) so you can start from whichever capability rung your new project needs.
 3. Clone your new repository and rename the placeholder `app` package:
    ```bash
    ./scripts/init-project.sh my_new_app
@@ -42,6 +42,7 @@ cd my-new-app
 ```text
 .
 ├── AGENTS.md                 # Architectural rules & coding standards for developers and AI agents
+├── ROADMAP.md                # Progressive branch ladder & capability roadmap
 ├── .env.example              # Non-secret environment variable template
 ├── scripts/
 │   ├── init-project.sh       # One-command package renamer (`app` -> `<your_package>`)
