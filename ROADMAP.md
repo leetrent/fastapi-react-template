@@ -40,6 +40,7 @@ main               (lean FastAPI + React starter)
 
 ### Rung 1 — `database` (Database & CRUD) `[x] Verified`
 - **Base:** `main`
+- **Plan:** [docs/plans/rung-1-database.md](./docs/plans/rung-1-database.md)
 - **Scope:**
   - SQLAlchemy 2.0 ORM + Alembic schema migrations behind `data/` repository/protocol interfaces (`DATABASE_URL` configured via `.env`, defaulting to local SQLite for zero-setup local dev while remaining 100% PostgreSQL-ready for `docker` and `cloud-deploy`).
   - Minimal CRUD resource (create, list, update, delete) with Pydantic v2 schemas in `core/schemas.py` and synced `web/src/api/schema.d.ts`.
