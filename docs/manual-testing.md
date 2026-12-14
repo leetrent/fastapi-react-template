@@ -11,6 +11,7 @@ All commands below assume you are at the repository root in **Git Bash** (Window
 ./scripts/start.sh
 ```
 - Automatically runs `uv sync` or `npm install` on first run if `backend/.venv` or `web/node_modules` is missing (pass `--setup` to force re-syncing dependencies).
+- Automatically runs `uv run alembic upgrade head` to apply any pending database migrations (`DATABASE_URL` defaults to `sqlite:///./.cache/app.db` when unset).
 - Launches FastAPI (`:8000`) and Vite (`:5173`) in the background and waits until both ports are listening.
 - Writes combined server logs to `.logs/backend.log` and `.logs/web.log`:
   ```bash
@@ -43,7 +44,7 @@ All commands below assume you are at the repository root in **Git Bash** (Window
    - **Health JSON:** http://localhost:8000/api/v1/health  
      Expected payload: `{"status":"ok","service":"app","version":"0.1.0"}`
    - **Swagger UI:** http://localhost:8000/docs  
-     Expected: `app API` (`0.1.0`) listing `GET /api/v1/health` under `system`.
+     Expected: `app API` (`0.1.0`) listing `GET /api/v1/health` under `system` and `/api/v1/items` CRUD routes under `items`.
 3. Verify the frontend via the Vite `/api` proxy:
    - Open http://localhost:5173/
    - Confirm the header badge shows green **`Backend Online (v0.1.0)`** and the connectivity card displays `status: ok`, `service: app`, `version: 0.1.0`.
@@ -68,7 +69,7 @@ Use two Git Bash tabs so you can stop and restart the backend independently whil
    ```
 3. **Tab 2 — Start Backend:**
    ```bash
-   cd backend && uv run uvicorn app.api.main:app --reload --port 8000
+   cd backend && uv run alembic upgrade head && uv run uvicorn app.api.main:app --reload --port 8000
    ```
 4. **Confirm Online Baseline:**
    - Open http://localhost:5173/ and confirm the green **`Backend Online (v0.1.0)`** badge.
@@ -82,3 +83,27 @@ Use two Git Bash tabs so you can stop and restart the backend independently whil
    - **Expected:** Header badge immediately recovers to green **`Backend Online (v0.1.0)`** and restores `status: ok`.
 7. **Cleanup:**
    - Press `Ctrl+C` in both tabs (or run `./scripts/stop.sh` from the project root to sweep ports `8000` and `5173` clean).
+
+---
+
+### Test 3 — Database Persistence & Items CRUD (`Rung 1 — database`)
+1. Start the stack:
+   ```bash
+   ./scripts/start.sh
+   ```
+2. Open http://localhost:5173/ and locate the **Items Persistence (`/api/v1/items`)** card:
+   - **Create:** Enter title `Verify Alembic migration` and description `Persisted via SQLAlchemy 2.0`, then click **Add Item**. Confirm the item appears immediately with `#1` and the item count badge updates to `1`.
+   - **Toggle Complete:** Click the checkbox next to `Verify Alembic migration`. Confirm the title renders with a strikethrough; uncheck or leave checked as desired.
+   - **Edit:** Click **Edit**, change the title to `Verify Alembic + CRUD`, click **Save**, and confirm the updated text renders immediately.
+3. **Verify Persistence Across Server Restarts:**
+   ```bash
+   ./scripts/stop.sh
+   ./scripts/start.sh
+   ```
+   - Refresh http://localhost:5173/ (or click **Refresh Items**) and confirm `Verify Alembic + CRUD` is still present from the database.
+4. **Delete:**
+   - Click **Delete** on the item and confirm the list returns to the empty state (`0` items).
+5. Stop the stack when finished:
+   ```bash
+   ./scripts/stop.sh
+   ```

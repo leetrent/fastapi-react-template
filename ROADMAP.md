@@ -25,7 +25,7 @@ main               (lean FastAPI + React starter)
 | Rung | Branch | Base Branch | Capability Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **0** | `main` | — | Lean Python 3.12 (`uv`/FastAPI) + React 19 (Vite/TS/Tailwind) starter & scripts | `[x]` Verified |
-| **1** | `database` | `main` | SQLAlchemy 2.0, Alembic migrations, minimal CRUD API + React UI | `[ ]` Planned |
+| **1** | `database` | `main` | SQLAlchemy 2.0, Alembic migrations, minimal CRUD API + React UI | `[x]` Verified |
 | **2** | `auth-mfa` | `database` | User auth (Argon2) + TOTP MFA (QR setup, 6-digit verify, recovery codes) gating CRUD | `[ ]` Planned |
 | **3** | `docker` | `auth-mfa` | Multi-stage Dockerfiles + `docker-compose.yml` with PostgreSQL | `[ ]` Planned |
 | **4** | `cloud-deploy` | `docker` | Cloud provider deployment, secret/env config, and live end-to-end verification | `[ ]` Planned |
@@ -38,7 +38,7 @@ main               (lean FastAPI + React starter)
 - **Scope:** Minimal `/api/v1/health` contract, generated OpenAPI frontend types, React status page, `init-project.sh` package renamer, and cross-platform `start.sh`, `stop.sh`, and `verify.sh` workflows.
 - **Verification:** Fresh `git clone` from GitHub verified end-to-end via `./scripts/start.sh`, manual browser checks (`:5173` and `:8000/docs`), `./scripts/stop.sh`, and `./scripts/verify.sh`.
 
-### Rung 1 — `database` (Database & CRUD) `[ ] Planned`
+### Rung 1 — `database` (Database & CRUD) `[x] Verified`
 - **Base:** `main`
 - **Scope:**
   - SQLAlchemy 2.0 ORM + Alembic schema migrations behind `data/` repository/protocol interfaces (`DATABASE_URL` configured via `.env`, defaulting to local SQLite for zero-setup local dev while remaining 100% PostgreSQL-ready for `docker` and `cloud-deploy`).

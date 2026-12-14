@@ -105,6 +105,8 @@ fi
 if is_port_listening "${BACKEND_PORT}"; then
   echo "[backend] Port ${BACKEND_PORT} is already listening -- skipping startup."
 else
+  echo "[db]      Applying Alembic database migrations..."
+  (cd "${BACKEND_DIR}" && uv run alembic upgrade head)
   echo "[backend] Starting FastAPI dev server on http://localhost:${BACKEND_PORT} ..."
   start_detached "${BACKEND_DIR}" "${BACKEND_LOG}" "${BACKEND_PID_FILE}" \
     uv run uvicorn app.api.main:app --reload --port "${BACKEND_PORT}"

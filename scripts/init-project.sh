@@ -56,12 +56,9 @@ replacements: dict[str, list[tuple[str, str]]] = {
         ('default="app"', f'default="{pkg}"'),
     ],
     "backend/src/app/api/main.py": [
-        ("from app import __version__", f"from {pkg} import __version__"),
-        ("from app.core.schemas import HealthResponse", f"from {pkg}.core.schemas import HealthResponse"),
         ('title="app API"', f'title="{pkg} API"'),
     ],
     "backend/tests/integration/test_health.py": [
-        ("from app.api.main import app", f"from {pkg}.api.main import app"),
         ('"service": "app"', f'"service": "{pkg}"'),
     ],
     "scripts/start.sh": [
@@ -87,6 +84,20 @@ replacements: dict[str, list[tuple[str, str]]] = {
         ("uvicorn app.api.main:app", f"uvicorn {pkg}.api.main:app"),
     ],
 }
+
+for py_dir in ("backend/src/app", "backend/tests", "backend/alembic"):
+    base = root / py_dir
+    if not base.exists():
+        continue
+    for py_file in base.rglob("*.py"):
+        text = py_file.read_text(encoding="utf-8")
+        updated = (
+            text.replace("from app import ", f"from {pkg} import ")
+            .replace("from app.", f"from {pkg}.")
+            .replace("import app.", f"import {pkg}.")
+        )
+        if updated != text:
+            py_file.write_bytes(updated.encode("utf-8"))
 
 for rel_path, pairs in replacements.items():
     file_path = root / rel_path
