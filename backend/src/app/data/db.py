@@ -3,9 +3,10 @@
 from collections.abc import Iterator
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
@@ -41,6 +42,18 @@ def get_database_url() -> str:
     return normalize_database_url(settings.database_url)
 
 
+def _enable_sqlite_foreign_keys(engine: Engine) -> Engine:
+    """Ensure SQLite enforces foreign keys and `ON DELETE CASCADE` like PostgreSQL."""
+
+    @event.listens_for(engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection: Any, _connection_record: Any) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    return engine
+
+
 def create_db_engine(database_url: str | None = None) -> Engine:
     """Create a dialect-aware SQLAlchemy 2.0 `Engine` for SQLite or PostgreSQL."""
     resolved_url = normalize_database_url(database_url or get_database_url())
@@ -50,15 +63,17 @@ def create_db_engine(database_url: str | None = None) -> Engine:
         db_path = parsed.database
         if db_path and db_path != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-            return create_engine(
+            engine = create_engine(
                 resolved_url,
                 connect_args={"check_same_thread": False},
             )
-        return create_engine(
+            return _enable_sqlite_foreign_keys(engine)
+        engine = create_engine(
             resolved_url,
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
         )
+        return _enable_sqlite_foreign_keys(engine)
 
     return create_engine(resolved_url, pool_pre_ping=True)
 

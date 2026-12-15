@@ -44,7 +44,7 @@ All commands below assume you are at the repository root in **Git Bash** (Window
    - **Health JSON:** http://localhost:8000/api/v1/health  
      Expected payload: `{"status":"ok","service":"app","version":"0.1.0"}`
    - **Swagger UI:** http://localhost:8000/docs  
-     Expected: `app API` (`0.1.0`) listing `GET /api/v1/health` under `system` and `/api/v1/items` CRUD routes under `items`.
+     Expected: `app API` (`0.1.0`) listing `system`, `auth`, and `items` route groups, plus the **Authorize** button for Bearer authentication.
 3. Verify the frontend via the Vite `/api` proxy:
    - Open http://localhost:5173/
    - Confirm the header badge shows green **`Backend Online (v0.1.0)`** and the connectivity card displays `status: ok`, `service: app`, `version: 0.1.0`.
@@ -86,24 +86,34 @@ Use two Git Bash tabs so you can stop and restart the backend independently whil
 
 ---
 
-### Test 3 — Database Persistence & Items CRUD (`Rung 1 — database`)
+### Test 3 — Authentication, Real TOTP MFA QR Scan & Backup Recovery Codes (`Rung 2 — auth-mfa`)
 1. Start the stack:
    ```bash
    ./scripts/start.sh
    ```
-2. Open http://localhost:5173/ and locate the **Items Persistence (`/api/v1/items`)** card:
-   - **Create:** Enter title `Verify Alembic migration` and description `Persisted via SQLAlchemy 2.0`, then click **Add Item**. Confirm the item appears immediately with `#1` and the item count badge updates to `1`.
-   - **Toggle Complete:** Click the checkbox next to `Verify Alembic migration`. Confirm the title renders with a strikethrough; uncheck or leave checked as desired.
-   - **Edit:** Click **Edit**, change the title to `Verify Alembic + CRUD`, click **Save**, and confirm the updated text renders immediately.
-3. **Verify Persistence Across Server Restarts:**
-   ```bash
-   ./scripts/stop.sh
-   ./scripts/start.sh
-   ```
-   - Refresh http://localhost:5173/ (or click **Refresh Items**) and confirm `Verify Alembic + CRUD` is still present from the database.
-4. **Delete:**
-   - Click **Delete** on the item and confirm the list returns to the empty state (`0` items).
-5. Stop the stack when finished:
+2. **Sign Up & Enroll Authenticator App:**
+   - Open http://localhost:5173/ and click **Create Account** in the **Authentication Required** card.
+   - Enter an email (e.g., `demo@example.com`) and password (at least 8 characters, e.g., `TestPassword!123`), then click **Sign Up**.
+   - Confirm the header displays `demo@example.com` with an amber **`MFA Pending`** pill and the **Enroll TOTP Multi-Factor Authentication** card appears with a QR code and Base32 manual key.
+   - Open Google Authenticator, Microsoft Authenticator, 1Password, or Authy on your phone/desktop, scan the QR code, enter the 6-digit code, and click **Verify & Enable MFA**.
+3. **Save Recovery Codes:**
+   - Confirm **8 single-use `XXXX-XXXX` backup recovery codes** are displayed.
+   - Click **Copy All Codes** and paste them somewhere temporary (e.g., Notepad) so you can test recovery login in Step 6.
+   - Click **I've Saved My Recovery Codes — Continue** → confirm the header badge updates to green **`MFA Verified`** and the **Protected Items Persistence (`/api/v1/items`)** card unlocks.
+4. **Verify Protected CRUD & Restart Persistence:**
+   - Add an item, toggle its checkbox, and edit/save its title.
+   - Restart `./scripts/stop.sh` → `./scripts/start.sh`, refresh http://localhost:5173/, and confirm your session and items persist automatically.
+5. **Verify Normal Two-Factor Sign-In:**
+   - Click **Log Out** in the top header.
+   - Sign back in with `demo@example.com` + `TestPassword!123` → confirm the **Second-Factor Verification Required** prompt appears.
+   - Enter the current 6-digit code from your authenticator app and click **Verify & Unlock** → confirm your items reappear.
+6. **Verify Single-Use Backup Recovery Code (& Replay Rejection):**
+   - Click **Log Out**, sign in again with email + password, and click **Use a backup recovery code instead**.
+   - Paste **Recovery Code #1** from Step 3 and click **Verify & Unlock** → confirm login succeeds!
+   - Click **Log Out**, sign in once more, click **Use a backup recovery code instead**, and try pasting **Recovery Code #1 a second time** → confirm it is rejected with `Invalid or already-used recovery code.`
+7. *(Optional — Swagger UI Check)*:
+   - Open http://localhost:8000/docs. Try `GET /api/v1/items` without authorizing → confirm `401 Unauthorized`. Click **Authorize**, paste an MFA-verified `access_token` (from `localStorage.getItem("app_session_token")` in browser DevTools or `/api/v1/auth/login` + `/api/v1/auth/mfa/verify`), and confirm `GET /api/v1/items` returns `200 OK` with your items.
+8. Stop the stack when finished:
    ```bash
    ./scripts/stop.sh
    ```

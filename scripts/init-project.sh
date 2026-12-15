@@ -55,6 +55,9 @@ replacements: dict[str, list[tuple[str, str]]] = {
     "backend/src/app/core/schemas.py": [
         ('default="app"', f'default="{pkg}"'),
     ],
+    "backend/src/app/core/auth.py": [
+        ('issuer: str = "app"', f'issuer: str = "{pkg}"'),
+    ],
     "backend/src/app/api/main.py": [
         ('title="app API"', f'title="{pkg} API"'),
     ],
@@ -69,6 +72,9 @@ replacements: dict[str, list[tuple[str, str]]] = {
     ],
     "web/index.html": [
         ("<title>app ", f"<title>{pkg} "),
+    ],
+    "web/src/api/client.ts": [
+        ('"app_session_token"', f'"{pkg}_session_token"'),
     ],
     "web/src/pages/Home.tsx": [
         ("              app\n", f"              {pkg}\n"),

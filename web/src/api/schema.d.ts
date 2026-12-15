@@ -4,6 +4,166 @@
  */
 
 export interface paths {
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register
+         * @description Register a new user with Argon2id password hashing and issue a pre-MFA session.
+         */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login
+         * @description Authenticate email + password and issue a pre-MFA session requiring second factor.
+         */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Current Session
+         * @description Return the active user profile and current session MFA state.
+         */
+        get: operations["get_current_session_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Revoke the current bearer session server-side.
+         */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Setup Mfa
+         * @description Provision an RFC 6238 TOTP secret and `otpauth://` QR provisioning URI.
+         */
+        post: operations["setup_mfa_api_v1_auth_mfa_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enable Mfa
+         * @description Verify a 6-digit TOTP code, activate MFA, and issue 8 single-use recovery codes.
+         */
+        post: operations["enable_mfa_api_v1_auth_mfa_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Mfa
+         * @description Verify a 6-digit TOTP code on an existing account to unlock protected endpoints.
+         */
+        post: operations["verify_mfa_api_v1_auth_mfa_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/mfa/recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recover Mfa
+         * @description Consume a single-use backup recovery code to complete second-factor login.
+         */
+        post: operations["recover_mfa_api_v1_auth_mfa_recover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/items": {
         parameters: {
             query?: never;
@@ -13,13 +173,13 @@ export interface paths {
         };
         /**
          * List Items
-         * @description List all persisted items ordered newest-first.
+         * @description List all persisted items owned by the MFA-verified user.
          */
         get: operations["list_items_api_v1_items_get"];
         put?: never;
         /**
          * Create Item
-         * @description Validate and persist a new item.
+         * @description Validate and persist a new item owned by the MFA-verified user.
          */
         post: operations["create_item_api_v1_items_post"];
         delete?: never;
@@ -37,21 +197,21 @@ export interface paths {
         };
         /**
          * Get Item
-         * @description Fetch a single item by ID.
+         * @description Fetch a single item owned by the MFA-verified user.
          */
         get: operations["get_item_api_v1_items__item_id__get"];
         put?: never;
         post?: never;
         /**
          * Delete Item
-         * @description Delete an item by ID.
+         * @description Delete an item owned by the MFA-verified user.
          */
         delete: operations["delete_item_api_v1_items__item_id__delete"];
         options?: never;
         head?: never;
         /**
          * Update Item
-         * @description Partially update an existing item by ID.
+         * @description Partially update an existing item owned by the MFA-verified user.
          */
         patch: operations["update_item_api_v1_items__item_id__patch"];
         trace?: never;
@@ -80,6 +240,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AuthSessionResponse
+         * @description Authenticated session response returned on register, login, or MFA verification.
+         */
+        AuthSessionResponse: {
+            /**
+             * Access Token
+             * @description Opaque bearer session token.
+             */
+            access_token: string;
+            /**
+             * Token Type
+             * @description HTTP Authorization scheme.
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+            /**
+             * Mfa Verified
+             * @description Whether this session has completed second-factor verification.
+             */
+            mfa_verified: boolean;
+            /**
+             * Expires At
+             * Format: date-time
+             * @description UTC session expiration timestamp.
+             */
+            expires_at: string;
+            /** @description Authenticated user profile. */
+            user: components["schemas"]["UserResponse"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -144,6 +335,11 @@ export interface components {
              */
             id: number;
             /**
+             * Owner Id
+             * @description Owning user identifier.
+             */
+            owner_id: number;
+            /**
              * Title
              * @description Short item title.
              */
@@ -192,6 +388,116 @@ export interface components {
              */
             completed?: boolean | null;
         };
+        /**
+         * LoginRequest
+         * @description Payload for authenticating with email and password.
+         */
+        LoginRequest: {
+            /**
+             * Email
+             * @description User email address.
+             */
+            email: string;
+            /**
+             * Password
+             * @description Account password.
+             */
+            password: string;
+        };
+        /**
+         * MfaEnableResponse
+         * @description Response returned when TOTP MFA is enabled, including one-time recovery codes.
+         */
+        MfaEnableResponse: {
+            /** @description Upgraded MFA-verified session. */
+            session: components["schemas"]["AuthSessionResponse"];
+            /**
+             * Recovery Codes
+             * @description Single-use backup recovery codes shown once at enrollment.
+             */
+            recovery_codes: string[];
+        };
+        /**
+         * MfaRecoveryRequest
+         * @description Payload for completing second-factor login using a backup recovery code.
+         */
+        MfaRecoveryRequest: {
+            /**
+             * Recovery Code
+             * @description Single-use backup recovery code (e.g. XXXX-XXXX).
+             */
+            recovery_code: string;
+        };
+        /**
+         * MfaSetupResponse
+         * @description TOTP provisioning secret and `otpauth://` URI for QR code enrollment.
+         */
+        MfaSetupResponse: {
+            /**
+             * Secret
+             * @description Base32 RFC 6238 TOTP shared secret.
+             */
+            secret: string;
+            /**
+             * Otpauth Uri
+             * @description Standard `otpauth://totp/...` URI for authenticator apps.
+             */
+            otpauth_uri: string;
+        };
+        /**
+         * MfaVerifyRequest
+         * @description Payload containing a 6-digit TOTP code from an authenticator app.
+         */
+        MfaVerifyRequest: {
+            /**
+             * Code
+             * @description 6-digit TOTP verification code.
+             */
+            code: string;
+        };
+        /**
+         * RegisterRequest
+         * @description Payload for registering a new user account.
+         */
+        RegisterRequest: {
+            /**
+             * Email
+             * @description User email address.
+             */
+            email: string;
+            /**
+             * Password
+             * @description Account password (minimum 8 characters).
+             */
+            password: string;
+        };
+        /**
+         * UserResponse
+         * @description Public user profile representation.
+         */
+        UserResponse: {
+            /**
+             * Id
+             * @description Unique user identifier.
+             */
+            id: number;
+            /**
+             * Email
+             * @description Normalized user email address.
+             */
+            email: string;
+            /**
+             * Mfa Enabled
+             * @description Whether TOTP multi-factor authentication is enabled.
+             */
+            mfa_enabled: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             * @description UTC account creation timestamp.
+             */
+            created_at: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -214,6 +520,241 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_current_session_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setup_mfa_api_v1_auth_mfa_setup_post: {
+        parameters: {
+            query?: {
+                /** @description Force generating a new secret. */
+                regenerate?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetupResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_mfa_api_v1_auth_mfa_enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaEnableResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_mfa_api_v1_auth_mfa_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recover_mfa_api_v1_auth_mfa_recover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaRecoveryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_items_api_v1_items_get: {
         parameters: {
             query?: never;
