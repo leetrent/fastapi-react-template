@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # Start the FastAPI backend (:8000) and Vite frontend (:5173).
 # Works natively in Git Bash / MSYS2 on Windows 11 as well as Linux / WSL / macOS.
-# Usage: ./scripts/start.sh [--setup]
+# Usage: ./scripts/start.sh [--setup] [--reset-db]
 
 set -euo pipefail
 
 FORCE_SETUP=0
+RESET_DB=0
 for arg in "$@"; do
   case "$arg" in
     --setup)
       FORCE_SETUP=1
       ;;
+    --reset-db)
+      RESET_DB=1
+      ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: $0 [--setup]" >&2
+      echo "Usage: $0 [--setup] [--reset-db]" >&2
       exit 1
       ;;
   esac
@@ -105,8 +109,19 @@ fi
 if is_port_listening "${BACKEND_PORT}"; then
   echo "[backend] Port ${BACKEND_PORT} is already listening -- skipping startup."
 else
+  if [[ "${RESET_DB}" -eq 1 ]]; then
+    echo "[db]      Removing local dev SQLite database (--reset-db)..."
+    rm -f "${BACKEND_DIR}/.cache/app.db" "${REPO_ROOT}/.cache/app.db"
+  fi
   echo "[db]      Applying Alembic database migrations..."
-  (cd "${BACKEND_DIR}" && uv run alembic upgrade head)
+  if ! (cd "${BACKEND_DIR}" && uv run alembic upgrade head); then
+    echo "" >&2
+    echo "  [ERROR] Alembic database migration failed." >&2
+    echo "  Tip: If you switched from another Git branch with different migrations," >&2
+    echo "       reset your gitignored local dev SQLite database and retry:" >&2
+    echo "         ./scripts/start.sh --reset-db" >&2
+    exit 1
+  fi
   echo "[backend] Starting FastAPI dev server on http://localhost:${BACKEND_PORT} ..."
   start_detached "${BACKEND_DIR}" "${BACKEND_LOG}" "${BACKEND_PID_FILE}" \
     uv run uvicorn app.api.main:app --reload --port "${BACKEND_PORT}"
