@@ -32,6 +32,8 @@ main               (lean FastAPI + React starter)
 | **3** | `docker` | `auth-oidc` | Multi-stage Dockerfiles + `docker-compose.yml` with PostgreSQL & local SMTP inbox | `[ ]` Planned |
 | **4** | `cloud-deploy` | `docker` | Cloud provider HTTPS deployment, OIDC/SMTP secret config, and live end-to-end verification | `[ ]` Planned |
 
+> **Tip — Switching Between Branches Locally:** Because `backend/.cache/app.db` is gitignored, switching backward or across sibling branches leaves the prior branch's Alembic revision stamp on disk. Run `./scripts/start.sh --reset-db` after switching branches to recreate a clean local SQLite database for the active branch.
+
 ---
 
 ## Branch Specifications

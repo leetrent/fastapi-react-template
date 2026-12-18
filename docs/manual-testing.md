@@ -31,6 +31,16 @@ All commands below assume you are at the repository root in **Git Bash** (Window
 ```
 - Runs `uv run pytest`, `uv run ruff check .`, `uv run mypy src` in `backend/`, and `npm run build` (`tsc -b && vite build`) in `web/`.
 
+### Switching Between Git Branches (Rule of Thumb)
+Because the local dev SQLite file (`backend/.cache/app.db`) is **gitignored**, switching backward or across sibling branches (for example, `auth-mfa` → `database`, or `auth-mfa` ↔ `auth-oidc`) leaves the previous branch's `alembic_version` stamp inside `app.db`, causing Alembic to report `FAILED: Can't locate revision identified by '...'`.
+
+- **One-command reset when switching branches:**
+  ```bash
+  ./scripts/stop.sh
+  ./scripts/start.sh --reset-db
+  ```
+- *(Alternative if you want to downgrade cleanly before switching branches: run `cd backend && uv run alembic downgrade 0001_create_items_table` prior to `git checkout database`.)*
+
 ---
 
 ## 2. Baseline Smoke Tests
